@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>マンション物件評価チェックリスト — オーガニックスタジオ新潟</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #f7f6f3;
+    --surface: #ffffff;
+    --border: #e2e0da;
+    --border-strong: #c8c5bc;
+    --text: #1a1917;
+    --text-muted: #6b6860;
+    --text-hint: #9c9a94;
+    --green: #2d6a4f;
+    --green-bg: #eaf4ee;
+    --green-light: #d4ead9;
+    --red: #a33a2a;
+    --red-bg: #fdf0ee;
+    --red-light: #f5d5d0;
+    --amber: #8a5a00;
+    --amber-bg: #fdf6e8;
+    --amber-light: #f5e4b0;
+    --blue: #1d4e8a;
+    --blue-bg: #eef4fc;
+    --mono: 'DM Mono', monospace;
+    --sans: 'Noto Sans JP', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .page-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .page-header .logo {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+  .page-header .title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .page-header .sep { color: var(--border-strong); }
+
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .progress-wrap {
+    margin-bottom: 2rem;
+  }
+  .progress-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .progress-labels span {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: .06em;
+    color: var(--text-hint);
+    text-transform: uppercase;
+  }
+  .progress-labels span.active { color: var(--green); }
+  .progress-track {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 2px;
+    transition: width .3s ease;
+  }
+
+  .step-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .step-card-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .step-num-badge {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--text);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-family: var(--mono);
+  }
+  .step-card-header h2 {
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .step-card-header .step-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-left: auto;
+    font-family: var(--mono);
+  }
+  .step-body { padding: 1.5rem; }
+
+  .field { margin-bottom: 1.25rem; }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .field input[type=text],
+  .field input[type=date],
+  .field select,
+  .field textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    font-family: var(--sans);
+    font-size: 14px;
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
+    transition: border-color .15s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--green);
+  }
+  .field textarea { height: 72px; resize: vertical; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .alert-box {
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 1rem;
+    background: var(--red-bg);
+    color: var(--red);
+    border: 1px solid var(--red-light);
+  }
+
+  .chk-list { display: flex; flex-direction: column; gap: 6px; }
+  .chk-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .1s, border-color .1s;
+  }
+  .chk-item:hover { background: var(--bg); border-color: var(--border-strong); }
+  .chk-item.checked { background: var(--green-bg); border-color: var(--green-light); }
+  .chk-item.checked.is-neg { background: var(--amber-bg); border-color: var(--amber-light); }
+  .chk-item.checked.is-dan { background: var(--red-bg); border-color: var(--red-light); }
+  .chk-item input[type=checkbox] {
+    width: 15px; height: 15px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    accent-color: var(--green);
+    cursor: pointer;
+  }
+  .chk-item.is-dan input { accent-color: var(--red); }
+  .chk-item.is-neg input { accent-color: var(--amber); }
+  .ci-body { flex: 1; }
+  .ci-text { font-size: 13px; font-weight: 500; color: var(--text); }
+  .ci-note { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .chk-item.is-dan .ci-text { color: var(--red); }
+  .chk-item.is-neg .ci-text { color: var(--amber); }
+
+  .score-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+  .score-cell {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .score-cell .sc-label { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-hint); margin-bottom: 4px; }
+  .score-cell .sc-val { font-size: 22px; font-weight: 700; font-family: var(--mono); }
+  .sc-green { color: var(--green); }
+  .sc-red { color: var(--red); }
+  .sc-amber { color: var(--amber); }
+  .sc-blue { color: var(--blue); }
+
+  .verdict {
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 1.25rem;
+    border: 1px solid;
+  }
+  .verdict.v-danger { background: var(--red-bg); color: var(--red); border-color: var(--red-light); }
+  .verdict.v-warn { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-light); }
+  .verdict.v-ok { background: var(--green-bg); color: var(--green); border-color: var(--green-light); }
+  .verdict.v-info { background: var(--blue-bg); color: var(--blue); border-color: #c5d9f2; }
+  .verdict.v-neutral { background: var(--bg); color: var(--text-muted); border-color: var(--border); }
+
+  .gas-section {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem;
+    margin-top: 1.25rem;
+  }
+  .gas-section h3 {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+  .gas-url-row { display: flex; gap: 8px; }
+  .gas-url-row input {
+    flex: 1;
+    padding: 8px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
+  }
+  .gas-url-row input:focus { border-color: var(--green); }
+  .gas-status {
+    font-size: 11px;
+    margin-top: 6px;
+    min-height: 16px;
+    font-family: var(--mono);
+  }
+  .gas-status.ok { color: var(--green); }
+  .gas-status.err { color: var(--red); }
+
+  .step-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg);
+  }
+  .btn {
+    padding: 9px 20px;
+    border-radius: 8px;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    transition: background .15s, border-color .15s;
+  }
+  .btn:hover { background: var(--bg); border-color: var(--text); }
+  .btn.primary {
+    background: var(--green);
+    color: #fff;
+    border-color: var(--green);
+  }
+  .btn.primary:hover { background: #245940; border-color: #245940; }
+  .btn-spacer { flex: 1; }
+
+  .checklist-summary {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-top: 1rem;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .checklist-summary h4 {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    color: var(--text-hint);
+  }
+  .summary-item { margin-bottom: 2px; }
+  .summary-item strong { color: var(--text); }
+
+  @media (max-width: 600px) {
+    .container { padding: 1rem 1rem 3rem; }
+    .row2 { grid-template-columns: 1fr; }
+    .score-grid { grid-template-columns: repeat(2, 1fr); }
+    .progress-labels { display: none; }
+    .page-header { padding: 0.75rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <span class="logo">Organic Studio Niigata</span>
+  <span class="sep">|</span>
+  <span class="title">マンション物件評価チェックリスト</span>
+</div>
+
+<div class="container">
+  <div class="progress-wrap">
+    <div class="progress-labels" id="progLabels"></div>
+    <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+  </div>
+  <div class="step-card">
+    <div class="step-card-header">
+      <div class="step-num-badge" id="stepBadge">1</div>
+      <h2 id="stepTitle"></h2>
+      <span class="step-sub" id="stepSub"></span>
+    </div>
+    <div class="step-body" id="stepBody"></div>
+    <div class="step-footer" id="stepFooter"></div>
+  </div>
+</div>
+
+<script>
+const GAS_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbzub3zgHUP9Fg7o98SFWNPCkrl5ufiicqWIxIi_DtiywHTY3lXlDthQy8I8HO75LxSokQ/exec';
+
+const STEPS = ['物件基本情報','ポジティブ条件','ネガティブ条件','危険条件','工事適性','判定・送信'];
+
+const CHECKS = {
+  pos: [
+    {id:'p1', text:'大型物件（200世帯以上）', note:'積立金の安定性が高い'},
+    {id:'p2', text:'修繕積立金 100円/㎡ 以上', note:'築15年以降で低い物件は値上げリスクあり'},
+    {id:'p3', text:'高額工事の実施歴あり（外壁・防水・EV）', note:'未実施は将来の一時金リスク'},
+    {id:'p4', text:'修繕積立金の収支が健全', note:'積立金残高が計画値以上であること'},
+    {id:'p5', text:'不動産プロの評判が良い', note:'日生不動産等の専門家の所見を確認'},
+    {id:'p6', text:'窓がペアガラス以上', note:'Low-E・3回目交換済みは加点'},
+    {id:'p7', text:'二重床・二重天井', note:'配管更新・遮音・間取り変更の自由度に直結'},
+    {id:'p8', text:'天井高 2500mm 以上', note:'空間質・照明・設備更新の余裕'},
+    {id:'p9', text:'長期修繕計画が策定・更新済み', note:'国交省ガイドライン準拠か確認'},
+    {id:'p10', text:'管理費滞納率 5%未満', note:'滞納額・件数の開示を求める'},
+    {id:'p11', text:'総会が年1回以上開催・議事録閲覧可', note:'管理組合の健全性の指標'},
+    {id:'p12', text:'免震・制振構造', note:'資産価値・保険にも有利'},
+  ],
+  neg: [
+    {id:'n1', text:'駅から遠い（徒歩15分超）', note:'流動性・将来売却時の価格下落リスク'},
+    {id:'n2', text:'工事用車両の駐停車が難しい', note:'搬入導線・工期・コストに直結'},
+    {id:'n3', text:'管理会社の変更歴あり', note:'管理継続性・図面保管に疑問'},
+    {id:'n4', text:'賃貸化率が高い（40%超）', note:'スラム化の予兆・組合意思決定の遅れ'},
+    {id:'n5', text:'総戸数が少ない（50戸以下）', note:'積立金枯渇リスク'},
+    {id:'n6', text:'分譲会社が倒産・吸収済み', note:'図面管理・アフターの継続性に影響'},
+    {id:'n7', text:'フルリフォーム済みの表記あり', note:'配管・電気系の手抜き隠蔽の可能性'},
+  ],
+  dan: [
+    {id:'d1', text:'旧耐震（1981年以前建築）', note:'現行耐震基準未満'},
+    {id:'d2', text:'自主管理（管理会社なし）', note:'スラム化リスク大'},
+    {id:'d3', text:'敷地が借地権', note:'担保評価・売却に大きく影響'},
+  ],
+  con: [
+    {id:'c1', text:'搬入導線（EV・廊下・玄関口）を確認済み', note:'大判タイル・チーク材・浴槽等の重量物想定'},
+    {id:'c2', text:'工事時間制限が許容できる', note:'管理規約の時間制限を確認'},
+    {id:'c3', text:'ハツリ・解体工事が規約上可能', note:'直床物件では特に重要'},
+    {id:'c4', text:'産廃仮置き場所の確保が可能', note:'許可取得フローの確認'},
+    {id:'c5', text:'工事用水道・電気メーターの引き込み可能', note:'管理組合の手続き・費用負担を確認'},
+    {id:'c6', text:'PS位置が間取り変更に支障なし', note:'排水勾配の確保が可能か図面確認'},
+    {id:'c7', text:'給排水管材質を確認済み', note:'鋼管腐食・塩ビ劣化の状況'},
+    {id:'c8', text:'専有部工事規定を確認済み', note:'床仕上・配管・ペット・民泊可否等'},
+  ]
+};
+
+const state = {};
+let cur = 0;
+
+function gc(sec){ return CHECKS[sec].filter(i => state[i.id]); }
+function gv(id){ const e = document.getElementById(id); return e ? e.value.trim() : ''; }
+
+function calcVerdict(){
+  const p=gc('pos').length, n=gc('neg').length, d=gc('dan').length, c=gc('con').length;
+  if(d>=1) return {cls:'v-danger', text:'危険条件 '+d+'件 該当 — 原則として購入推奨しません'};
+  if(n>=3) return {cls:'v-warn', text:'ネガティブ条件 '+n+'件 — 慎重な判断が必要です'};
+  if(p>=8&&n<=1&&c>=6) return {cls:'v-ok', text:'良質な物件候補（ポジティブ '+p+'件・工事適性 '+c+'件）'};
+  if(p>=5&&n<=2) return {cls:'v-info', text:'条件概ね良好（ポジティブ '+p+'件）。残り項目を確認してください'};
+  return {cls:'v-neutral', text:'確認中（P:'+p+' N:'+n+' D:'+d+' 工:'+c+'）'};
+}
+
+function autoComment(){
+  const p=gc('pos').length, n=gc('neg').length, d=gc('dan').length, c=gc('con').length;
+  if(d>=1) return '危険条件に該当する項目があるため、本物件の購入はお勧めできません。';
+  if(n>=3) return 'ネガティブ条件が'+n+'件確認されました。詳細調査と値引き交渉をご検討ください。';
+  if(p>=8&&c>=6) return '管理状態・工事適性ともに良好です（ポジティブ'+p+'件・工事適性'+c+'件）。詳細調査に進めましょう。';
+  return '基本条件は概ね良好です（ポジティブ'+p+'件）。残りの確認項目を精査した上でご判断ください。';
+}
+
+function collectData(){
+  const d={};
+  d['チェック日']=gv('check_date');
+  d['担当者']=gv('checker');
+  d['物件名']=gv('bukken_name');
+  d['所在地']=gv('address');
+  d['築年']=gv('built_year');
+  d['総戸数']=gv('units');
+  d['積立金円/㎡']=gv('sqm_price');
+  d['天井高mm']=gv('floor_h');
+  d['駅距離']=gv('station_walk');
+  d['特記事項']=gv('memo');
+  ['pos','neg','dan','con'].forEach(sec=>{
+    CHECKS[sec].forEach(it=>{ d[it.text.substring(0,20)] = state[it.id] ? '○' : ''; });
+  });
+  d['判定'] = calcVerdict().text;
+  d['コメント'] = gv('final_comment') || autoComment();
+  return d;
+}
+
+function renderProgress(){
+  const labels = STEPS.map((s,i)=>`<span class="${i===cur?'active':''}">${s}</span>`).join('');
+  document.getElementById('progLabels').innerHTML = labels;
+  document.getElementById('progFill').style.width = ((cur+1)/STEPS.length*100)+'%';
+  document.getElementById('stepBadge').textContent = cur+1;
+  document.getElementById('stepTitle').textContent = STEPS[cur];
+  document.getElementById('stepSub').textContent = (cur+1)+' / '+STEPS.length;
+}
+
+function renderBody(){
+  const sec = ['','pos','neg','dan','con','result'][cur];
+  let h = '';
+
+  if(cur===0){
+    h += field('text','bukken_name','物件名称','例：パークマンション新潟駅前');
+    h += '<div class="row2">'+field('date','check_date','チェック日')+field('text','checker','担当者名')+'</div>';
+    h += '<div class="row2">'+field('text','built_year','築年（西暦）','例：2003')+field('text','units','総戸数','例：240')+'</div>';
+    h += '<div class="row2">'+field('text','sqm_price','積立金（円/㎡）','例：120')+field('text','floor_h','天井高（mm）','例：2500')+'</div>';
+    h += field('select','station_walk','最寄り駅 徒歩分','',['','5分以内','6〜10分','11〜15分','16〜20分','20分超']);
+    h += field('text','address','所在地（任意）','例：新潟市中央区');
+    h += field('textarea','memo','特記事項（任意）');
+  } else if(cur===5){
+    const p=gc('pos').length, n=gc('neg').length, d=gc('dan').length, c=gc('con').length;
+    const v = calcVerdict();
+    h += '<div class="score-grid">';
+    h += '<div class="score-cell"><div class="sc-label">ポジティブ</div><div class="sc-val sc-green">'+p+'/12</div></div>';
+    h += '<div class="score-cell"><div class="sc-label">ネガティブ</div><div class="sc-val sc-amber">'+n+'</div></div>';
+    h += '<div class="score-cell"><div class="sc-label">危険</div><div class="sc-val sc-red">'+d+'</div></div>';
+    h += '<div class="score-cell"><div class="sc-label">工事適性</div><div class="sc-val sc-blue">'+c+'/8</div></div>';
+    h += '</div>';
+    h += '<div class="verdict '+v.cls+'">'+v.text+'</div>';
+    h += field('textarea','final_comment','総合コメント（編集可）','',null,autoComment());
+
+    // チェック済み項目サマリー
+    const pos_items = gc('pos').map(i=>i.text);
+    const neg_items = gc('neg').map(i=>i.text);
+    const dan_items = gc('dan').map(i=>i.text);
+    const con_items = gc('con').map(i=>i.text);
+    h += '<div class="checklist-summary"><h4>チェック済み項目</h4>';
+    if(pos_items.length) h += '<div class="summary-item"><strong>ポジティブ：</strong>'+pos_items.join('、')+'</div>';
+    if(neg_items.length) h += '<div class="summary-item"><strong>ネガティブ：</strong>'+neg_items.join('、')+'</div>';
+    if(dan_items.length) h += '<div class="summary-item"><strong>危険：</strong>'+dan_items.join('、')+'</div>';
+    if(con_items.length) h += '<div class="summary-item"><strong>工事適性OK：</strong>'+con_items.join('、')+'</div>';
+    h += '</div>';
+
+    h += '<div class="gas-section"><h3>スプレッドシートへ送信</h3>';
+    h += '<div class="gas-url-row">';
+    h += '<input type="text" id="gasUrl" value="'+GAS_URL_DEFAULT+'" placeholder="https://script.google.com/macros/s/.../exec"/>';
+    h += '<button class="btn" onclick="testSend()">接続テスト</button>';
+    h += '</div>';
+    h += '<div class="gas-status" id="gasStatus"></div></div>';
+  } else {
+    if(sec==='dan'){
+      h += '<div class="alert-box">⚠ 1つでも該当する場合は原則として購入推奨しません</div>';
+    }
+    h += '<div class="chk-list">';
+    CHECKS[sec].forEach(it=>{
+      const isDan = sec==='dan', isNeg = sec==='neg';
+      const cls = (isDan?'is-dan':isNeg?'is-neg':'')+(state[it.id]?' checked':'');
+      h += '<label class="chk-item '+cls+'" id="lbl-'+it.id+'">';
+      h += '<input type="checkbox" '+(state[it.id]?'checked':'')+' onchange="toggle(\''+it.id+'\',\''+sec+'\',this)">';
+      h += '<div class="ci-body"><div class="ci-text">'+it.text+'</div>';
+      if(it.note) h += '<div class="ci-note">'+it.note+'</div>';
+      h += '</div></label>';
+    });
+    h += '</div>';
+  }
+  document.getElementById('stepBody').innerHTML = h;
+}
+
+function renderFooter(){
+  let h = '';
+  if(cur>0) h += '<button class="btn" onclick="go('+(cur-1)+')">← 前へ</button>';
+  h += '<div class="btn-spacer"></div>';
+  if(cur===5){
+    h += '<button class="btn primary" onclick="doSubmit()">スプレッドシートへ送信</button>';
+    h += '<button class="btn" onclick="doCopy()" style="margin-left:8px">テキストコピー</button>';
+    h += '<button class="btn" onclick="doPrint()" style="margin-left:8px">印刷</button>';
+  } else {
+    h += '<button class="btn primary" onclick="go('+(cur+1)+')">次へ →</button>';
+  }
+  document.getElementById('stepFooter').innerHTML = h;
+}
+
+function render(){ renderProgress(); renderBody(); renderFooter(); }
+
+function go(idx){ cur=idx; render(); window.scrollTo(0,0); }
+
+function toggle(id, sec, el){
+  state[id] = el.checked;
+  const lbl = document.getElementById('lbl-'+id);
+  if(lbl){
+    const isDan = sec==='dan', isNeg = sec==='neg';
+    lbl.className = 'chk-item '+(isDan?'is-dan':isNeg?'is-neg':'')+(el.checked?' checked':'');
+  }
+}
+
+function testSend(){
+  const url = document.getElementById('gasUrl').value.trim();
+  const st = document.getElementById('gasStatus');
+  st.className='gas-status'; st.textContent='接続テスト中…';
+  fetch(url, {method:'POST', body:JSON.stringify({test:'ping',timestamp:new Date().toISOString()}), headers:{'Content-Type':'text/plain'}})
+    .then(()=>{ st.className='gas-status ok'; st.textContent='✓ 接続成功。スプレッドシートを確認してください。'; })
+    .catch(()=>{ st.className='gas-status err'; st.textContent='✗ 接続失敗。URLとデプロイ設定（アクセス：全員）を確認してください。'; });
+}
+
+function doSubmit(){
+  const url = document.getElementById('gasUrl').value.trim();
+  const st = document.getElementById('gasStatus');
+  st.className='gas-status'; st.textContent='送信中…';
+  fetch(url, {method:'POST', body:JSON.stringify(collectData()), headers:{'Content-Type':'text/plain'}})
+    .then(()=>{ st.className='gas-status ok'; st.textContent='✓ 送信完了。スプレッドシートに記録されました。'; })
+    .catch(()=>{ st.className='gas-status err'; st.textContent='✗ 送信失敗。URLを確認してください。'; });
+}
+
+function doCopy(){
+  const txt = Object.entries(collectData()).filter(([k,v])=>v).map(([k,v])=>k+': '+v).join('\n');
+  navigator.clipboard.writeText(txt).then(()=>{
+    const st=document.getElementById('gasStatus');
+    if(st){ st.className='gas-status ok'; st.textContent='✓ クリップボードにコピーしました。'; }
+  });
+}
+
+function doPrint(){ window.print(); }
+
+function field(type, id, label, placeholder, options, defaultVal){
+  let h = '<div class="field"><label>'+label+'</label>';
+  if(type==='select'){
+    h += '<select id="'+id+'" onchange="state[\''+id+'\']=this.value">';
+    (options||[]).forEach(o=>{ h += '<option '+(state[id]===o?'selected':'')+'>'+o+'</option>'; });
+    h += '</select>';
+  } else if(type==='textarea'){
+    const val = defaultVal || state[id] || '';
+    h += '<textarea id="'+id+'" placeholder="'+(placeholder||'')+'" onchange="state[\''+id+'\']=this.value">'+val+'</textarea>';
+  } else {
+    h += '<input type="'+type+'" id="'+id+'" placeholder="'+(placeholder||'')+'" value="'+(state[id]||'')+'" onchange="state[\''+id+'\']=this.value"/>';
+  }
+  return h+'</div>';
+}
+
+render();
+</script>
+</body>
+</html>
